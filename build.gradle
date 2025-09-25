@@ -1,0 +1,107 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.6'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.vehicle'
+version = '0.0.1-SNAPSHOT'
+description = 'tzkyzj'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+
+
+repositories {
+    maven {
+        url 'https://maven.aliyun.com/repository/public'
+        allowInsecureProtocol = true
+        // 设置连接和读取超时
+        metadataSources {
+            mavenPom()
+            artifact()
+        }
+    }
+    maven {
+        url 'https://maven.aliyun.com/repository/spring'
+        allowInsecureProtocol = true
+    }
+    maven {
+        url 'https://maven.aliyun.com/repository/spring-plugin'
+        allowInsecureProtocol = true
+    }
+    maven {
+        url 'https://maven.aliyun.com/repository/gradle-plugin'
+        allowInsecureProtocol = true
+    }
+    mavenCentral()
+}
+
+// 配置Gradle全局超时设置
+gradle.settingsEvaluated { settings ->
+    settings.pluginManagement {
+        repositories {
+            maven {
+                url 'https://maven.aliyun.com/repository/gradle-plugin'
+                allowInsecureProtocol = true
+            }
+            gradlePluginPortal()
+        }
+    }
+}
+
+configurations.all {
+    // 配置依赖解析超时
+    resolutionStrategy {
+        cacheChangingModulesFor 0, 'seconds'
+        cacheDynamicVersionsFor 0, 'seconds'
+
+        // 设置依赖下载超时
+        eachDependency { details ->
+            // 这里不再需要类型声明，Groovy会自动推断
+            if (details.requested.name == 'gradle-tooling-api') {
+                details.useVersion '7.5.1'
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    compileOnly 'org.projectlombok:lombok'
+    runtimeOnly 'com.mysql:mysql-connector-j'
+    annotationProcessor 'org.projectlombok:lombok'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
+
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf' // Thymeleaf依赖
+    implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6' // Thymeleaf安全扩展
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+// 配置任务超时
+tasks.withType(Test).configureEach {
+    timeout = Duration.ofMinutes(10)
+    systemProperty "http.keepAlive", "true"
+    systemProperty "http.maxConnections", "100"
+}

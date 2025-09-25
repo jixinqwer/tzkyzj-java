@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>车辆管理系统 - 注册</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .card {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: none;
+            border-radius: 10px;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            padding: 1.5rem;
+        }
+        .form-section {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .form-section h5 {
+            color: #495057;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+        .required::after {
+            content: " *";
+            color: red;
+        }
+        .role-field {
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 10px;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        .alert {
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card">
+                <div class="card-header text-center">
+                    <h3 class="mb-0"><i class="bi bi-person-plus"></i> 车辆管理系统 - 用户注册</h3>
+                    <p class="mb-0 opacity-75">请根据您的身份选择相应的角色进行注册</p>
+                </div>
+                <div class="card-body p-4">
+                    <!-- 错误消息显示 -->
+                    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <form th:action="@{/auth/register}" method="post" id="registerForm">
+                        <!-- CSRF 令牌 -->
+                        <input type="hidden" name="_csrf" th:value="${_csrf != null ? _csrf.token : ''}" />
+
+                        <!-- 基本信息部分 -->
+                        <div class="form-section">
+                            <h5><i class="bi bi-info-circle"></i> 基本信息</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="username" class="form-label required">用户名</label>
+                                        <input type="text" class="form-control" id="username" name="username" required
+                                               placeholder="请输入用户名">
+                                        <div class="form-text">用户名用于登录系统，请使用字母和数字组合</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="password" class="form-label required">密码</label>
+                                        <input type="password" class="form-control" id="password" name="password" required
+                                               placeholder="请输入密码">
+                                        <div class="form-text">密码长度至少6位，建议包含字母和数字</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="name" class="form-label required">姓名/公司名称</label>
+                                        <input type="text" class="form-control" id="name" name="name" required
+                                               placeholder="请输入真实姓名或公司全称">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="phone" class="form-label required">联系电话</label>
+                                        <input type="text" class="form-control" id="phone" name="phone" required
+                                               placeholder="请输入手机号码">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="role" class="form-label required">用户角色</label>
+                                        <select class="form-control" id="role" name="role" required>
+                                            <option value="">请选择您的角色</option>
+                                            <option th:each="role : ${roles}"
+                                                    th:value="${role.value}"
+                                                    th:text="${role.chineseName}">
+                                            </option>
+                                        </select>
+                                        <div class="form-text">请根据您的实际身份选择相应的角色</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 角色特定信息部分 -->
+                        <div id="roleSpecificFields" style="display: none;">
+                            <div class="form-section">
+                                <h5><i class="bi bi-card-checklist"></i> 角色特定信息</h5>
+
+                                <!-- 实际控制人特有字段 -->
+                                <div class="role-field" id="actualControllerFields" style="display: none;">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="idCard" class="form-label required">身份证号码</label>
+                                                <input type="text" class="form-control" id="idCard" name="idCard"
+                                                       placeholder="请输入18位身份证号码">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="transportCompanyId" class="form-label">挂靠运输公司ID</label>
+                                                <input type="number" class="form-control" id="transportCompanyId" name="transportCompanyId"
+                                                       placeholder="请输入您挂靠的运输公司ID（可选）">
+                                                <div class="form-text">如您已确定挂靠公司，请输入公司ID</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 司机特有字段 -->
+                                <div class="role-field" id="driverFields" style="display: none;">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="driverLicense" class="form-label required">驾驶证号码</label>
+                                                <input type="text" class="form-control" id="driverLicense" name="driverLicense"
+                                                       placeholder="请输入驾驶证号码">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 运输公司特有字段 -->
+                                <div class="role-field" id="transportCompanyFields" style="display: none;">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="licenseNumber" class="form-label required">营业执照号码</label>
+                                                <input type="text" class="form-control" id="licenseNumber" name="licenseNumber"
+                                                       placeholder="请输入营业执照统一社会信用代码">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="companyName" class="form-label">公司名称</label>
+                                                <input type="text" class="form-control" id="companyName" name="companyName" readonly
+                                                       style="background-color: #e9ecef;">
+                                                <div class="form-text">公司名称与上方姓名保持一致</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-person-check"></i> 立即注册
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p>已有账号？ <a th:href="@{/auth/login}" class="text-decoration-none">立即登录</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 角色说明卡片 -->
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <h5 class="card-title text-primary">司机</h5>
+                            <p class="card-text">负责车辆驾驶操作，需要提供驾驶证信息</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <h5 class="card-title text-success">实际控制人</h5>
+                            <p class="card-text">车辆实际所有者，需要提供身份证信息</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <h5 class="card-title text-warning">运输公司</h5>
+                            <p class="card-text">运输企业，需要提供营业执照信息</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const roleSelect = document.getElementById('role');
+        const nameInput = document.getElementById('name');
+        const companyNameInput = document.getElementById('companyName');
+
+        // 角色选择事件
+        roleSelect.addEventListener('change', function() {
+            const role = this.value;
+            const roleSpecificFields = document.getElementById('roleSpecificFields');
+
+            // 隐藏所有特定字段
+            document.querySelectorAll('.role-field').forEach(field => {
+                field.style.display = 'none';
+                // 清除必填标记
+                field.querySelectorAll('input').forEach(input => {
+                    input.required = false;
+                    const label = input.closest('.mb-3').querySelector('label');
+                    if (label.classList.contains('required')) {
+                        label.classList.remove('required');
+                    }
+                });
+            });
+
+            // 根据角色显示特定字段并设置必填
+            switch(role) {
+                case 'ACTUAL_CONTROLLER':
+                    roleSpecificFields.style.display = 'block';
+                    const actualControllerFields = document.getElementById('actualControllerFields');
+                    actualControllerFields.style.display = 'block';
+                    // 设置必填字段
+                    actualControllerFields.querySelector('#idCard').required = true;
+                    actualControllerFields.querySelector('#idCard').closest('.mb-3')
+                        .querySelector('label').classList.add('required');
+                    break;
+
+                case 'DRIVER':
+                    roleSpecificFields.style.display = 'block';
+                    const driverFields = document.getElementById('driverFields');
+                    driverFields.style.display = 'block';
+                    // 设置必填字段
+                    driverFields.querySelector('#driverLicense').required = true;
+                    driverFields.querySelector('#driverLicense').closest('.mb-3')
+                        .querySelector('label').classList.add('required');
+                    break;
+
+                case 'TRANSPORT_COMPANY':
+                    roleSpecificFields.style.display = 'block';
+                    const transportCompanyFields = document.getElementById('transportCompanyFields');
+                    transportCompanyFields.style.display = 'block';
+                    // 设置必填字段
+                    transportCompanyFields.querySelector('#licenseNumber').required = true;
+                    transportCompanyFields.querySelector('#licenseNumber').closest('.mb-3')
+                        .querySelector('label').classList.add('required');
+                    // 同步公司名称
+                    companyNameInput.value = nameInput.value;
+                    break;
+
+                default:
+                    roleSpecificFields.style.display = 'none';
+                    break;
+            }
+        });
+
+        // 姓名输入时同步到公司名称
+        nameInput.addEventListener('input', function() {
+            if (roleSelect.value === 'TRANSPORT_COMPANY') {
+                companyNameInput.value = this.value;
+            }
+        });
+
+        // 表单提交验证
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            const role = roleSelect.value;
+
+            // 基本验证
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+
+            if (!username || !password || !role || !name || !phone) {
+                e.preventDefault();
+                alert('请填写所有必填字段！');
+                return;
+            }
+
+            // 角色特定字段验证
+            if (role === 'ACTUAL_CONTROLLER') {
+                const idCard = document.getElementById('idCard').value;
+                if (!idCard) {
+                    e.preventDefault();
+                    alert('请填写身份证号码！');
+                    return;
+                }
+            } else if (role === 'DRIVER') {
+                const driverLicense = document.getElementById('driverLicense').value;
+                if (!driverLicense) {
+                    e.preventDefault();
+                    alert('请填写驾驶证号码！');
+                    return;
+                }
+            } else if (role === 'TRANSPORT_COMPANY') {
+                const licenseNumber = document.getElementById('licenseNumber').value;
+                if (!licenseNumber) {
+                    e.preventDefault();
+                    alert('请填写营业执照号码！');
+                    return;
+                }
+            }
+
+            // 电话号码格式验证
+            const phoneRegex = /^1[3-9]\d{9}$/;
+            if (phone && !phoneRegex.test(phone)) {
+                e.preventDefault();
+                alert('电话号码格式不正确！');
+                return;
+            }
+        });
+
+        // 电话号码格式验证
+        document.getElementById('phone').addEventListener('blur', function() {
+            const phone = this.value;
+            const phoneRegex = /^1[3-9]\d{9}$/;
+            if (phone && !phoneRegex.test(phone)) {
+                this.classList.add('is-invalid');
+            } else {
+                this.classList.remove('is-invalid');
+            }
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>测试页面</title>
+</head>
+<body>
+<h1 th:text="${message}">默认消息</h1>
+<p>当前时间: <span th:text="${timestamp}"></span></p>
+<a th:href="@{/}">返回首页</a>
+</body>
+</html>
